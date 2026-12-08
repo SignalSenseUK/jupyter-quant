@@ -16,6 +16,7 @@ Stdlib only; runs under the runner's python3.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -26,6 +27,7 @@ import urllib.request
 DOCKERFILE = "Dockerfile"
 PLATFORM = ("linux", "amd64")
 FROM_RE = re.compile(r"^\s*FROM\s+(?P<image>[^\s]+?)(?:@(?P<digest>sha256:[0-9a-f]{64}))?(?:\s+AS\s+\S+)?\s*$", re.I)
+STATE_RE = re.compile(r"<!--\s*drift-state:\s*([0-9a-f]{16})\s*-->")
 REGISTRIES = {
     "docker.io": ("https://auth.docker.io/token?service=registry.docker.io&scope=repository:{repo}:pull",
                   "https://registry-1.docker.io/v2/{repo}/manifests/{ref}"),
@@ -99,7 +101,27 @@ def pinned_froms(path: str) -> list[dict]:
     return out
 
 
-def open_or_update_issue(title: str, body: str) -> str:
+def drift_state(drifted) -> str:
+    """Stable id for the set of pins that have drifted, and to what.
+
+    Only the state - pinned digest and current digest per tag - feeds the hash,
+    so a re-run that sees the same upstream digests produces the same id and
+    stays quiet. Ordering is sorted to keep it independent of Dockerfile order.
+    """
+    raw = "\n".join(sorted(f"{p['repo']}:{p['tag']}={p['digest']}->{cur}"
+                           for p, cur, _ in drifted))
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
+def open_or_update_issue(title: str, body: str, state: str) -> str:
+    """Open the drift issue, or comment on it - but only when the state changed.
+
+    A tag that is rebuilt once stays drifted until someone bumps the pin, so
+    the daily check would otherwise add an identical comment every day. Each
+    drift comment carries its state as an HTML comment; if the newest such
+    marker already matches, this run says nothing. Markers, not the newest
+    comment, are compared so a human reply in between does not re-trigger.
+    """
     repo = os.environ.get("GITHUB_REPOSITORY")
     token = os.environ.get("GITHUB_TOKEN")
     if not repo or not token:
@@ -107,6 +129,7 @@ def open_or_update_issue(title: str, body: str) -> str:
     api = f"https://api.github.com/repos/{repo}/issues"
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                "X-GitHub-Api-Version": "2022-11-28"}
+    marker = f"<!-- drift-state: {state} -->"
 
     def call(url, payload=None, method="GET"):
         data = json.dumps(payload).encode() if payload else None
@@ -117,11 +140,26 @@ def open_or_update_issue(title: str, body: str) -> str:
             return json.load(r)
 
     existing = [i for i in call(api + "?state=open&per_page=100") if i["title"] == title]
-    if existing:
-        call(f"{api}/{existing[0]['number']}/comments", {"body": body}, "POST")
-        return f"issue: commented on #{existing[0]['number']}"
-    created = call(api, {"title": title, "body": body}, "POST")
-    return f"issue: opened #{created['number']}"
+    if not existing:
+        created = call(api, {"title": title, "body": f"{body}\n\n{marker}"}, "POST")
+        return f"issue: opened #{created['number']} (state {state})"
+
+    number = existing[0]["number"]
+    body_match = STATE_RE.search(existing[0].get("body") or "")
+    reported, page = (body_match.group(1) if body_match else None), 1
+    while True:
+        batch = call(f"{api}/{number}/comments?per_page=100&page={page}")
+        for c in batch:
+            m = STATE_RE.search(c.get("body") or "")
+            if m:
+                reported = m.group(1)
+        if len(batch) < 100:
+            break
+        page += 1
+    if reported == state:
+        return f"issue: #{number} already reports state {state}, no comment"
+    call(f"{api}/{number}/comments", {"body": f"{body}\n\n{marker}"}, "POST")
+    return f"issue: commented on #{number} (state {state})"
 
 
 def main() -> int:
@@ -171,7 +209,8 @@ def main() -> int:
             f"{detail}\n\n{table}\n\n"
             "Bump the pin in `Dockerfile` to the current platform digest, rebuild, let the smoke "
             "test pass, publish, then re-pin the published image digest where it is consumed.\n")
-    print(open_or_update_issue("Base image drift detected", body))
+    state = drift_state(drifted)
+    print(open_or_update_issue("Base image drift detected", body, state))
     for p, cur, idx in drifted:
         print(f"::warning file={DOCKERFILE},line={p['line']}::"
               f"{p['repo']}:{p['tag']} now resolves to {cur}, not the pinned {p['digest']}")
