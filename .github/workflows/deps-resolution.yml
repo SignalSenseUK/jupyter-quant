@@ -1,0 +1,40 @@
+name: Dependency graph resolves
+
+# The image build installs base dependencies only (`pip wheel .` takes no extras,
+# then `pip install --no-deps`), so the `bayes` and `sk-util` extras are resolved
+# nowhere in this repo's CI. Three dependency PRs went green here and could not
+# actually install: formulae 0.9 (bambi pins <0.7), scikit-learn 1.9 (sktime pins
+# <1.8), tzdata 2026.6 (ib_async pins <2026.0). Upstream's CI does resolve them,
+# which is why dependencies now come from there - but this repo still has to
+# prove the tree it will build.
+
+on:
+  pull_request:
+    branches: ["master"]
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: base + extras, and the lock
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # setuptools_scm needs the tags to build metadata
+
+      # Same resolution upstream runs. Fails on an unsatisfiable pin pair before
+      # a single byte of image is built.
+      - name: Resolve base + extras
+        run: python3 -m pip install --dry-run --progress-bar off .[bayes,sk-util]
+
+      # uv.lock must describe the pyproject it ships with. It has been stale
+      # before (ta-lib 0.8.2 against 0.8.3), which nothing noticed.
+      - name: Lockfile matches pyproject
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check "uv>=0.13"
+          uv lock --check

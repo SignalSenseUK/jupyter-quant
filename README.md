@@ -209,6 +209,23 @@ Files should have a `.sh` suffix and should run under `bash`. in directory
 [start_scripts](https://github.com/quantbelt/jupyter-quant/tree/master/start_scripts)
 you will find example scripts to load ssh keys and install python packages.
 
+### Sync dependencies from upstream
+
+This fork does not run Dependabot: dependency versions follow
+[quantbelt/jupyter-quant](https://github.com/quantbelt/jupyter-quant), whose CI
+resolves the `bayes` and `sk-util` extras that this repo's image build skips.
+Sync the dependency commits with:
+
+```bash
+./scripts/sync-upstream.sh        # merge + resolve + relock, on a branch
+./scripts/sync-upstream.sh --pr   # same, then push and open the PR
+```
+
+The script takes upstream's `pyproject.toml` and `uv.lock`, keeps the research
+additions and `.env-dist` this fork owns, and rebuilds the lock. The PR is
+gated by the `Dependency graph resolves` workflow (base + extras, lock current)
+and by the image build and smoke test.
+
 ### Install jupyter-quant package
 
 Jupyter-quant is available as a package in [pypi](https://pypi.org/project/jupyter-quant/).
