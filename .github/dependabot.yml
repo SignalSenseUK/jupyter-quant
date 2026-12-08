@@ -34,6 +34,11 @@ updates:
   # rule that blocks the way once bambi or sktime move (`uv lock` is the check:
   # it fails loudly on the pair, which is how these two were found).
   ignore:
+    # tzdata is capped by ib_async, which pins tzdata<2026.0: the image build
+    # fails with ResolutionImpossible on any 2026.x release (#31). Drop this
+    # when ib_async allows 2026 timezones.
+    - dependency-name: "tzdata"
+      update-types: ["version-update:semver-major"]
     - dependency-name: "formulae"
       update-types: ["version-update:semver-minor", "version-update:semver-major"]
     - dependency-name: "scikit-learn"
