@@ -60,7 +60,7 @@ jobs:
       # Build with load=true so the smoke test exercises the exact image that would be pushed.
       # Nothing is published until the tests pass - a broken digest is worse than no digest.
       - name: Build (not yet pushed)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           load: true
