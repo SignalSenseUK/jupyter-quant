@@ -12,6 +12,11 @@ Exit 0 = everything matches. Exit 1 = drift (a new digest exists for a tag we
 pin), after opening or updating an issue. Exit 2 = the check itself failed
 (network, unparseable Dockerfile) - silence must never read as "no drift".
 
+--fix rewrites the drifted pins in place, with the same amd64 manifest digest
+the check resolved, and exits 0. It is a no-op when there is no drift, and it
+still exits 2 when the check itself cannot run, so a broken check never gets
+reported as a clean file.
+
 Stdlib only; runs under the runner's python3.
 """
 from __future__ import annotations
@@ -27,7 +32,10 @@ import urllib.request
 DOCKERFILE = "Dockerfile"
 PLATFORM = ("linux", "amd64")
 FROM_RE = re.compile(r"^\s*FROM\s+(?P<image>[^\s]+?)(?:@(?P<digest>sha256:[0-9a-f]{64}))?(?:\s+AS\s+\S+)?\s*$", re.I)
+COMMENT_RE = re.compile(r"^(?P<prefix>#\s+)(?P<ref>\S+)(?P<mid>\s+->\s+sha256:)(?P<short>[0-9a-f]{8})\.\.\."
+                        r"(?P<rest>[^\n]*)$")
 STATE_RE = re.compile(r"<!--\s*drift-state:\s*([0-9a-f]{16})\s*-->")
+DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
 REGISTRIES = {
     "docker.io": ("https://auth.docker.io/token?service=registry.docker.io&scope=repository:{repo}:pull",
                   "https://registry-1.docker.io/v2/{repo}/manifests/{ref}"),
@@ -113,6 +121,44 @@ def drift_state(drifted) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
+def bump_dockerfile(drifted) -> list[str]:
+    """Point the drifted pins at the current amd64 manifests, in place.
+
+    Only the digest moves - the tag is what identifies the base, and the amd64
+    manifest is what the Dockerfile is documented to pin. The header comment
+    that mirrors each pin's digest is updated with it so the two never disagree.
+    """
+    by_line = {p["line"]: (p["image"], cur) for p, cur, _ in drifted}
+    short = {f"{p['repo']}:{p['tag']}": cur[7:15] for p, cur, _ in drifted}
+    with open(DOCKERFILE, encoding="utf-8") as fh:
+        lines = fh.readlines()
+
+    changes = []
+    for lineno, line in enumerate(lines, 1):
+        if lineno in by_line:
+            image, new = by_line[lineno]
+            old = DIGEST_RE.search(line)
+            if old is None:  # unpinned FROM - nothing to rewrite
+                continue
+            lines[lineno - 1] = line[:old.start()] + new + line[old.end():]
+            changes.append(f"{image}: {old.group(0)} -> {new}")
+            continue
+        m = COMMENT_RE.match(line.rstrip("\n"))
+        if not m:
+            continue
+        _, repo, tag = split_image(m.group("ref"))
+        new_short = short.get(f"{repo}:{tag}")
+        if new_short is None:
+            continue
+        tail = "\n" if line.endswith("\n") else ""
+        lines[lineno - 1] = (f"{m.group('prefix')}{m.group('ref')}{m.group('mid')}"
+                             f"{new_short}...{m.group('rest')}{tail}")
+
+    with open(DOCKERFILE, "w", encoding="utf-8") as fh:
+        fh.writelines(lines)
+    return changes
+
+
 def open_or_update_issue(title: str, body: str, state: str) -> str:
     """Open the drift issue, or comment on it - but only when the state changed.
 
@@ -187,6 +233,19 @@ def main() -> int:
         *rows,
     ])
     print(table)
+
+    if "--fix" in sys.argv[1:]:
+        if not drifted:
+            print("no drift, nothing to write")
+            return 0
+        changes = bump_dockerfile(drifted)
+        for change in changes:
+            print(change)
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write("## Base image pins bumped\n\n"
+                         + "\n".join(f"- `{c}`" for c in changes) + "\n")
+        return 0
 
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as fh:
