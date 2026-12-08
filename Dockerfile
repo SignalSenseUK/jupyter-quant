@@ -4,9 +4,9 @@
 # hadolint global ignore=DL3003,DL3008,SC2028,DL3013
 # Base images pinned by digest (amd64 manifest, not the index: index digests churn
 # on attestation entries while the platform manifest stays put). Bump both together.
-#   python:3.13.18        -> sha256:bcaf104e...
-#   python:3.13.18-slim   -> sha256:48d88481...
-FROM python:3.13.18@sha256:bcaf104ef2827b827bdd0b8b351742783fc050296e1dc150113e6ec869e652d0 AS builder
+#   python:3.13.18        -> sha256:ca81d035...
+#   python:3.13.18-slim   -> sha256:e123d49d...
+FROM python:3.13.18@sha256:ca81d035cacccd636ec15c9b31e027828f4f0ffa41b3fd360dd673c556b3d2b9 AS builder
 
 # Use TARGETARCH build argument
 ARG TARGETARCH
@@ -29,7 +29,7 @@ RUN python3 -m pip install --no-cache-dir -U \
 ###############################################################################
 # Final stage
 ###############################################################################
-FROM python:3.13.18-slim@sha256:48d884813cf44e927cf64c5529dd630dd3b18338c6dc727991eef9b71e934a20
+FROM python:3.13.18-slim@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d
 
 # Use TARGETARCH build argument
 ARG TARGETARCH
