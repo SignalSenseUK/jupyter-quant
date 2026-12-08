@@ -19,6 +19,12 @@ name: Base image drift
 # PR. That PR gets the normal build + smoke test before anyone merges it. The
 # run still fails until the bump is merged - the base being stale is true
 # whether or not a fix is queued, and a green run would hide it.
+#
+# If the organization withholds GITHUB_TOKEN's right to open pull requests
+# ("Allow GitHub Actions to create and approve pull requests" is greyed out on
+# the repo when it does), the branch is still committed and pushed, and the
+# compare link is posted on the drift issue and in the run summary - one click
+# for a human instead of a dead end.
 
 on:
   schedule:
@@ -75,6 +81,7 @@ jobs:
         if: steps.check.outcome == 'failure'
         env:
           CHANGES: ${{ steps.bump.outputs.changes }}
+          BASE: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           if git diff --quiet -- Dockerfile; then
@@ -83,19 +90,43 @@ jobs:
           fi
           git commit -am "build: bump pinned base images to the current amd64 digests"
           git push --force origin auto/base-image-bump
+
+          title="build: bump pinned base images to the current amd64 digests"
+          compare="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BASE}...auto/base-image-bump?expand=1"
           body=$(printf '%s\n\n%s\n\n%s\n' \
-            "The scheduled base-image check found a pinned base that has been rebuilt upstream. This PR points the pins at the linux/amd64 manifests that are current now:" \
+            "The scheduled base-image check found a pinned base that has been rebuilt upstream. This branch points the pins at the linux/amd64 manifests that are current now:" \
             "$CHANGES" \
-            "Merging is what clears the drift: the next build picks the new base up and the check goes green. Nothing is published from this PR.")
+            "Merging is what clears the drift: the next build picks the new base up and the check goes green. Nothing is published from here.")
+
           number=$(gh pr list --head auto/base-image-bump --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
             gh pr comment "$number" --body "$body"
             echo "updated PR #$number"
-          else
-            gh pr create --base master --head auto/base-image-bump \
-              --title "build: bump pinned base images to the current amd64 digests" \
-              --body "$body"
+            exit 0
           fi
+
+          if gh pr create --base "$BASE" --head auto/base-image-bump --title "$title" --body "$body"; then
+            exit 0
+          fi
+
+          # Organizations can withhold the GITHUB_TOKEN right to open pull
+          # requests, which greys out "Allow GitHub Actions to create and
+          # approve pull requests" on the repo. The bump is already committed
+          # and pushed, so hand a human the one click instead of failing dumb.
+          note="The bump is committed to auto/base-image-bump, but GitHub Actions is not permitted to open pull requests in this repository. Open it here: $compare"
+          issue=$(gh issue list --state open --json number,title \
+            --jq 'map(select(.title == "Base image drift detected"))[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$(printf '%s\n\n%s' "$note" "$body")"
+            echo "commented on issue #$issue"
+          fi
+          echo "::warning::$note"
+          {
+            echo "## Base image bump ready"
+            echo
+            printf '%s\n\n' "$note"
+            printf '%s\n' "$CHANGES"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail the run while the base stays stale
         if: steps.check.outcome == 'failure'
