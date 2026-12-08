@@ -1,23 +1,33 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+# Dependabot version updates.
+#
+# Deliberately absent: the "docker" ecosystem. Both `FROM` lines pin the base
+# by linux/amd64 manifest digest (see the header comment in the Dockerfile),
+# and Dependabot pins the *index* digest instead, which never matches the amd64
+# manifest the drift check compares against - so every Docker PR it opened
+# either failed the build outright (python 3.13 -> 3.15, outside
+# `requires-python`) or would have re-broken `base-image-drift`. The base
+# images are bumped by .github/workflows/base-image-drift.yml, which resolves
+# the amd64 manifest itself and opens a PR with it.
+#
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
 updates:
-- package-ecosystem: "docker" # See documentation for possible values
-  directory: "/" # Location of package manifests
-  schedule:
-    interval: "daily"
-    time: "04:00"
 - package-ecosystem: "github-actions"
   directory: "/"
   schedule:
     interval: "daily"
     time: "04:10"
-- package-ecosystem: "pip" # See documentation for possible values
-  directory: "/" # Location of package manifests
+- package-ecosystem: "pip"
+  directory: "/"
   schedule:
     interval: "daily"
     time: "04:20"
-  open-pull-requests-limit: 10
+  open-pull-requests-limit: 5
+  # One PR a day for the routine bumps: every pull request runs a full image
+  # build, so eight of them at once is two hours of runner time for changes
+  # that never interact. Majors still arrive one at a time.
+  groups:
+    pip-minor-and-patch:
+      patterns: ["*"]
+      update-types: ["minor", "patch"]

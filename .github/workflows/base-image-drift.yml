@@ -12,6 +12,13 @@ name: Base image drift
 # Drift opens (or comments on) an issue titled "Base image drift detected" and
 # fails the run, so it is visible in Actions as well as in notifications.
 # A failure of the check itself exits 2 rather than passing quietly.
+#
+# It also carries the fix: when the check finds drift, the next step rewrites
+# the pins to the very digests the check resolved (linux/amd64 manifests, never
+# the index) and pushes them to `auto/base-image-bump`, opening or updating a
+# PR. That PR gets the normal build + smoke test before anyone merges it. The
+# run still fails until the bump is merged - the base being stale is true
+# whether or not a fix is queued, and a green run would hide it.
 
 on:
   schedule:
@@ -19,17 +26,79 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
+  pull-requests: write
+
+concurrency:
+  group: base-image-drift
+  cancel-in-progress: false
 
 jobs:
   drift:
     name: Pinned base digests vs upstream tags
     runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
     steps:
       - uses: actions/checkout@v4
 
       - name: Compare pinned digests
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        id: check
+        continue-on-error: true
         run: python3 scripts/base-image-drift.py
+
+      - name: Bump the pins to the current amd64 digests
+        id: bump
+        if: steps.check.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          # Build the branch from master, not from whichever ref dispatched
+          # this run - a dispatch from a feature branch would otherwise carry
+          # that branch's commits into the PR.
+          git fetch --depth=1 origin master
+          git checkout -B auto/base-image-bump FETCH_HEAD
+          out=$(python3 scripts/base-image-drift.py --fix)
+          printf '%s\n' "$out"
+          {
+            echo 'changes<<CHANGES'
+            printf '%s\n' "$out"
+            echo 'CHANGES'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the bump pull request
+        if: steps.check.outcome == 'failure'
+        env:
+          CHANGES: ${{ steps.bump.outputs.changes }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- Dockerfile; then
+            echo "Dockerfile unchanged, nothing to propose"
+            exit 0
+          fi
+          git commit -am "build: bump pinned base images to the current amd64 digests"
+          git push --force origin auto/base-image-bump
+          body=$(printf '%s\n\n%s\n\n%s\n' \
+            "The scheduled base-image check found a pinned base that has been rebuilt upstream. This PR points the pins at the linux/amd64 manifests that are current now:" \
+            "$CHANGES" \
+            "Merging is what clears the drift: the next build picks the new base up and the check goes green. Nothing is published from this PR.")
+          number=$(gh pr list --head auto/base-image-bump --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr comment "$number" --body "$body"
+            echo "updated PR #$number"
+          else
+            gh pr create --base master --head auto/base-image-bump \
+              --title "build: bump pinned base images to the current amd64 digests" \
+              --body "$body"
+          fi
+
+      - name: Fail the run while the base stays stale
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::pinned base images drifted; the issue and the bump PR say which"
+          exit 1
