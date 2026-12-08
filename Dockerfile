@@ -6,7 +6,7 @@
 # on attestation entries while the platform manifest stays put). Bump both together.
 #   python:3.13.18        -> sha256:ca81d035...
 #   python:3.13.18-slim   -> sha256:e123d49d...
-FROM python:3.13.18@sha256:ca81d035cacccd636ec15c9b31e027828f4f0ffa41b3fd360dd673c556b3d2b9 AS builder
+FROM python:3.15.1@sha256:dc005c4de6908d750269a5ee683da95b4cfb5bf419f69b8e95d98d9e44bb2841 AS builder
 
 # Use TARGETARCH build argument
 ARG TARGETARCH
@@ -29,7 +29,7 @@ RUN python3 -m pip install --no-cache-dir -U \
 ###############################################################################
 # Final stage
 ###############################################################################
-FROM python:3.13.18-slim@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d
+FROM python:3.15.2-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 # Use TARGETARCH build argument
 ARG TARGETARCH
