@@ -64,20 +64,45 @@ git --no-pager diff --stat "$BASE"...HEAD | tail -5
 echo
 if [ "$OPEN_PR" -eq 1 ]; then
   git push --quiet -u origin "$BRANCH"
-  gh pr create --base master --head "$BRANCH" \
-    --title "chore(deps): absorb $behind commit(s) from upstream" \
-    --body "Dependency sync from \`$UP\` (\`$(git rev-parse --short "$UP")\`), per the policy that upstream owns version choice and this repo validates the image.
 
-Upstream merges dependency PRs daily and its CI runs \`python -m build\` plus \`pip install .[bayes,sk-util]\`, which resolves the extras this repo's image build deliberately skips. That is the check that was missing here.
+  # The pins that actually moved, so the body states them without anyone retyping.
+  changes=$(git diff "$BASE"..HEAD -- pyproject.toml \
+    | grep -E '^[-+][[:space:]]+"' \
+    | sed -E 's/^\+[[:space:]]+"?//; s/^-[[:space:]]+"?//; s/",?[[:space:]]*$//' \
+    | sed -E 's/^/  /' | head -40)
 
-Conflicts are resolved by \`scripts/sync_upstream_resolve.py\`:
+  body_file=$(mktemp -t sync-pr-body.XXXXXX)
+  trap 'rm -f "$body_file"' EXIT
+  cat > "$body_file" <<EOF
+Dependency sync from \`$UP\` (\`$(git rev-parse --short "$UP")\`). This fork follows
+upstream's pin choices and validates the image itself.
+
+## Pins that moved
+
+\`\`\`
+${changes:-  (none - lock refresh only)}
+\`\`\`
+
+Upstream merges dependency PRs daily and its CI runs \`python -m build\` plus
+\`pip install .[bayes,sk-util]\`, which resolves the extras this repo's image build
+deliberately skips. That is the check that was missing here.
+
+## How the conflicts were resolved
+
+\`scripts/sync_upstream_resolve.py\`:
 
 - \`pyproject.toml\` — upstream's dependencies plus our research additions block
 - \`uv.lock\` — upstream's, rebuilt for those additions
 - \`.env-dist\` — ours (upstream keeps \`IMAGE_VERSION\` there; we compute it)
 - \`.github/workflows/docker-publish.yml\` — stays deleted
 
-Gate: this PR's own build + smoke test, plus the new \`Dependency graph resolves\` job."
+Gate: this PR's own build + smoke test, plus the \`Dependency graph resolves\` job.
+EOF
+
+  # REST, not `gh pr create`: the GraphQL path fails on this branch with
+  # "No commits between master and ..." while REST takes the same refs.
+  ./scripts/open-sync-pr.sh "$BRANCH" \
+    "chore(deps): absorb $behind commit(s) from upstream" "$body_file" master
 else
-  echo "next: git push -u origin $BRANCH && gh pr create --base master --head $BRANCH"
+  echo "next: git push -u origin $BRANCH && scripts/open-sync-pr.sh $BRANCH <title> <body-file>"
 fi
