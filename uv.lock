@@ -204,21 +204,21 @@ wheels = [
 
 [[package]]
 name = "arviz"
-version = "1.3.0"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arviz-base" },
     { name = "arviz-plots" },
     { name = "arviz-stats", extra = ["xarray"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e6/f2/d295913894dfc5021dc8d1c5a865c4ff3da73ddc3227d1ed1b8ce48a375d/arviz-1.3.0.tar.gz", hash = "sha256:9e332c0a0da370cb1c00823678065e9b0462fbdf1efa0f38c37485cc78c8a576", size = 8723, upload-time = "2026-08-11T08:17:43.668Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/0b/eb202f715c9ca99198200d3ca14df7cafb57a5c1f2b32f00491c75c5ada4/arviz-1.4.0.tar.gz", hash = "sha256:f93375d0df12d859f44221b3ff619f1c8e6fc409dbadf00572993baea476b27d", size = 8788, upload-time = "2026-12-21T12:43:44.766Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/67/b7/f37610512b621cda1153dd82ff61678b787545a2914eaa2b8daacaeee924/arviz-1.3.0-py3-none-any.whl", hash = "sha256:16ab348e94c80295d205ea65e695d835b66daef8b31eddf71b88fd9b48490a85", size = 9219, upload-time = "2026-08-11T08:17:42.379Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/f3/bc78f52e447571a81f5a479b52dd42392849391f325f2f5ca85c57d7d6a8/arviz-1.4.0-py3-none-any.whl", hash = "sha256:3513e873e459d3868a8afef1d91f4f32afbe63415cb0890b11669ea430fe9600", size = 9281, upload-time = "2026-12-21T12:43:43.623Z" },
 ]
 
 [[package]]
 name = "arviz-base"
-version = "1.3.1"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lazy-loader" },
@@ -226,35 +226,35 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "xarray" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d1/e6/4cbf049a330a6b36cb4c2ed6913564965d397e30304b1e1ac13067630d26/arviz_base-1.3.1.tar.gz", hash = "sha256:f83c49d1842ca93821d38bc03f1d75df18d56d507694804a07ce6c1b3bbf2d6c", size = 1410984, upload-time = "2026-09-25T09:43:21.898Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/33/ca0bbf5d3bab4d2a98cccf10fb6aa3b466797afde386e2aa10654283c805/arviz_base-1.4.0.tar.gz", hash = "sha256:1bde4f94f913a9b96c3d6016b8647056613d3ce528f0b7b715816e646ef1e7b2", size = 1412030, upload-time = "2026-12-21T08:30:20.618Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/34/8f/1cdf6dbab034fdf9fea31c05599497b1d14e2f62d51a6045c1a647d93af4/arviz_base-1.3.1-py3-none-any.whl", hash = "sha256:4b4d60807f0e136af295a3c64aa13d87d3b7ba78b54acb015f6cb515ffd4b8fd", size = 1428088, upload-time = "2026-09-25T09:43:20.071Z" },
+    { url = "https://files.pythonhosted.org/packages/78/60/aaf5b5bc21393058c9fcfe56a9672a34bd157b8f4e1f5364aad361401d6f/arviz_base-1.4.0-py3-none-any.whl", hash = "sha256:893ab1f6a1f5f78b6f3dade71bc39fe4303bed54b949bc26f926103bf7724584", size = 1429143, upload-time = "2026-12-21T08:30:18.655Z" },
 ]
 
 [[package]]
 name = "arviz-plots"
-version = "1.3.2"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arviz-base" },
     { name = "arviz-stats", extra = ["xarray"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4e/08/ff7e5f5edb4e019017a5754a9a211a4589c9d3d51127b64a7b61bf2da941/arviz_plots-1.3.2.tar.gz", hash = "sha256:040b5672f186e39ea21554f8fa60c01786798bd10eb0853cab1fc09e54eacead", size = 167771, upload-time = "2026-09-25T18:17:09.383Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/11/c4/c08c49479d8c33cb6ee5e110ab5432b7e03c86bf09c777f3e0156c4c4ed0/arviz_plots-1.4.0.tar.gz", hash = "sha256:b17319d0c9678d06611841163f065c01209f203bb92f633f50466292a7f8f485", size = 174808, upload-time = "2026-12-21T09:17:56.076Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/38/b8/d4c4938e3d3dfbb331c61c9e32b824ab692229eb750c87f705d896b7a2cd/arviz_plots-1.3.2-py3-none-any.whl", hash = "sha256:17d66e373eef7340ca25d8a318a4eebe29532ea76dc4723924d4608e21ed3c64", size = 253332, upload-time = "2026-09-25T18:17:07.804Z" },
+    { url = "https://files.pythonhosted.org/packages/61/0f/9ee407ad97bb49037d74fb310a867cf82b288f2cade362c552a01bb2e964/arviz_plots-1.4.0-py3-none-any.whl", hash = "sha256:06d598d8dcbbf1ad6873f784e81d16c8f759e11487eb1a8f3ba026e1c5b2449b", size = 260794, upload-time = "2026-12-21T09:17:54.483Z" },
 ]
 
 [[package]]
 name = "arviz-stats"
-version = "1.3.3"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/80/e0/3d6815e0026a12b8719ff4dfdbaa7cc45d0c0e0cc7ae371d768fc08d2c6e/arviz_stats-1.3.3.tar.gz", hash = "sha256:3fed50cc2a9bb8e2719fd675691b1c332c15394e13d4b7a2bef64f6a6c2a6ccf", size = 180679, upload-time = "2026-09-25T10:20:45.105Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a3/3a/a049adc3289c8922469e95434060ad23cfb50447f140bf03b574b0f08e37/arviz_stats-1.4.0.tar.gz", hash = "sha256:42af2d63cde6a01a073da11067d41dbc84a10d3f7be8cff63d9b98028e536c72", size = 204367, upload-time = "2026-12-21T08:51:31.815Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/c5/b68639b3a766469838d7053b6929e092679d014e8d336034b67441cd0da7/arviz_stats-1.3.3-py3-none-any.whl", hash = "sha256:2fdd79ac91a95235c3820343a31ada37437a195a6d544b7561122429ba54771d", size = 209422, upload-time = "2026-09-25T10:20:42.934Z" },
+    { url = "https://files.pythonhosted.org/packages/94/5a/0c196082509e5e9ef8c91ab21a37011e513b8afd610369deb7c06bcb6f0e/arviz_stats-1.4.0-py3-none-any.whl", hash = "sha256:0cfb6197e1014049bd1b24d0701c927cac7562e6d39bc4eb3933dfafe74d79a7", size = 237598, upload-time = "2026-12-21T08:51:30.657Z" },
 ]
 
 [package.optional-dependencies]
@@ -1404,15 +1404,15 @@ wheels = [
 
 [[package]]
 name = "httpcore2"
-version = "2.18.1"
+version = "2.18.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h11" },
     { name = "truststore" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5b/0a/1876043c01e3b70e99f7191e7ee27d7814ce78c53bbd45192fe49b4b1f1d/httpcore2-2.18.1.tar.gz", hash = "sha256:102fedc5041ea203b7776445c5a3a41566d8225b030a4bb33cd9c7486645cd5e", size = 72736, upload-time = "2026-12-07T12:51:55.224Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/7d/326e14a6cefea596280dabd176cdd5c3dc81eb26e5df68105b74c6015661/httpcore2-2.18.2.tar.gz", hash = "sha256:a794e9d7aecebfa87b67cb0d1b4db07eb307ffb7775c6c95c7f9de2e7b1c791d", size = 72949, upload-time = "2026-12-23T19:01:52.039Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl", hash = "sha256:7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252", size = 87299, upload-time = "2026-12-07T12:51:52.188Z" },
+    { url = "https://files.pythonhosted.org/packages/83/18/be7c49a7aa79290e42d8458b6d011d6f10f08f5d2f610fe9a35ed973cf60/httpcore2-2.18.2-py3-none-any.whl", hash = "sha256:cd1679a427a9ae15145b8c5489d38f1a2e3eaf800c6172ad5047c4eb0fececf9", size = 87423, upload-time = "2026-12-23T19:01:49.031Z" },
 ]
 
 [[package]]
@@ -1437,7 +1437,7 @@ http2 = [
 
 [[package]]
 name = "httpx2"
-version = "2.18.1"
+version = "2.18.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1446,9 +1446,9 @@ dependencies = [
     { name = "truststore" },
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/07/34/15ac43ec1628a2528169ae86189ebdfa59bf7987e75fe3060a858f3c0902/httpx2-2.18.1.tar.gz", hash = "sha256:f88c9d269efd0b6ee4a8e646a58d2729e91deca8573c99b735de5c9623cb58d6", size = 106142, upload-time = "2026-12-07T12:51:56.39Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/87/14/df83a1a4c537d28c33ad5aaa023e3bfb8d30ba362b11786c13e3424dcf82/httpx2-2.18.2.tar.gz", hash = "sha256:2efbda213d2f2d3dc92516b7269b18f038fde2abdaaec9a57f14fa169fee22db", size = 107336, upload-time = "2026-12-23T19:01:53.317Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl", hash = "sha256:72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372", size = 99428, upload-time = "2026-12-07T12:51:53.786Z" },
+    { url = "https://files.pythonhosted.org/packages/89/cf/47238c5b6763fb4467dd13e2b5a2c17b95bf96838280421a8f9818655c9b/httpx2-2.18.2-py3-none-any.whl", hash = "sha256:fd5a5442460e9ee9ca8c20cb8a804353a6405b53ede0deb63eecc530e357acc9", size = 100319, upload-time = "2026-12-23T19:01:50.627Z" },
 ]
 
 [[package]]
@@ -1960,7 +1960,7 @@ requires-dist = [
     { name = "alphalens-reloaded", specifier = "==0.5.1" },
     { name = "arch", specifier = "==9.0.0" },
     { name = "argon2-cffi", specifier = "==25.1.0" },
-    { name = "arviz", marker = "extra == 'bayes'", specifier = "==1.3.0" },
+    { name = "arviz", marker = "extra == 'bayes'", specifier = "==1.4.0" },
     { name = "bambi", marker = "extra == 'bayes'", specifier = "==0.22.0" },
     { name = "bottleneck", specifier = "==1.6.1" },
     { name = "build", marker = "extra == 'dev'" },
@@ -1999,7 +1999,7 @@ requires-dist = [
     { name = "pyarrow", specifier = "==26.0.1" },
     { name = "pyfolio-reloaded", specifier = "==0.10.3" },
     { name = "pykalman", specifier = "==0.11.2" },
-    { name = "pymc", marker = "extra == 'bayes'", specifier = "==6.5.0" },
+    { name = "pymc", marker = "extra == 'bayes'", specifier = "==6.5.1" },
     { name = "pyportfolioopt", specifier = "==1.6.0" },
     { name = "pyrefly", specifier = "==1.5.3" },
     { name = "pytest", specifier = "==9.2.0" },
@@ -2012,7 +2012,7 @@ requires-dist = [
     { name = "seaborn", specifier = "==0.13.2" },
     { name = "setuptools-scm", marker = "extra == 'dev'" },
     { name = "shap", specifier = "==0.54.1" },
-    { name = "skfolio", marker = "extra == 'sk-util'", specifier = "==1.17.1" },
+    { name = "skfolio", marker = "extra == 'sk-util'", specifier = "==1.17.11" },
     { name = "sktime", marker = "extra == 'sk-util'", specifier = "==0.40.1" },
     { name = "statsmodels", specifier = "==0.15.0" },
     { name = "ta-lib", specifier = "==0.8.4" },
@@ -2022,7 +2022,7 @@ requires-dist = [
     { name = "vollib", specifier = "==1.0.11" },
     { name = "wheel", marker = "extra == 'dev'" },
     { name = "yellowbrick", specifier = "==1.5" },
-    { name = "yfinance", specifier = "==1.8.0" },
+    { name = "yfinance", specifier = "==1.9.0" },
     { name = "zipline-reloaded", specifier = "==3.2.1" },
 ]
 provides-extras = ["sk-util", "bayes", "dev"]
@@ -3724,7 +3724,7 @@ wheels = [
 
 [[package]]
 name = "pymc"
-version = "6.5.0"
+version = "6.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arviz" },
@@ -3739,9 +3739,9 @@ dependencies = [
     { name = "threadpoolctl" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/eb/41/71bafeac613db5e959dbe8b5d3719f913c066e3da147f260241c283d4492/pymc-6.5.0.tar.gz", hash = "sha256:23d7caf42297b4014f579c17faf23610c4ee6c8eec9bb1b71b2ed1739f856188", size = 574216, upload-time = "2026-12-11T21:59:28.879Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/f1/28715ee1611648dc8ba57bd4a3f43338be5b033666a2634291ca3ea5d305/pymc-6.5.1.tar.gz", hash = "sha256:0c2cdf574c9067879195db8af113b6955bfd01b380998d93df623c0a0f7a1786", size = 575167, upload-time = "2026-12-19T14:43:04.273Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/da/8c/a331764092e7119803094cd710831eeede0cde6a0e45e1db9107a6353a9b/pymc-6.5.0-py3-none-any.whl", hash = "sha256:10705284b37b4da8f166b4e245ac5ad32e794fc3ef21ed23913234f8fa70cee1", size = 628384, upload-time = "2026-12-11T21:59:27.321Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/6a/0361096eb1970cd6e948adc61be2843f72b06c6e7f10bb6dc5abf9c0ad92/pymc-6.5.1-py3-none-any.whl", hash = "sha256:15db792e417fa717d373f835b43540203c78e343a567f8b77112e34977cc063d", size = 627695, upload-time = "2026-12-19T14:43:02.887Z" },
 ]
 
 [[package]]
@@ -4537,7 +4537,7 @@ wheels = [
 
 [[package]]
 name = "skfolio"
-version = "1.17.1"
+version = "1.17.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "clarabel" },
@@ -4548,9 +4548,9 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/44/c1/42982bf687f6362632adc8a1bb376e19fbd59a94410c5321b3185d544f05/skfolio-1.17.1.tar.gz", hash = "sha256:8727197bb4202d06b7ba04c8ec3ad411db714ead137db2d29d976151f98cfcbb", size = 1319156, upload-time = "2026-12-14T15:07:42.241Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/54/ecffac3a59360c133a25c00cc7d3909f9e516b9143b54cb96cfa2da1a1e3/skfolio-1.17.11.tar.gz", hash = "sha256:1ba2b52aac5c22c39d27206475602aae0d0a8161004143d71af943fcf9448b39", size = 1330118, upload-time = "2026-12-18T08:46:36.992Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/4a/203170115265bf24942727a2471eb6bc7e4a00ab5aa5072e4f59f1e3046a/skfolio-1.17.1-py3-none-any.whl", hash = "sha256:bcc60d4dfe68245dde25a22110be18c8732049d8aac1a35469c1b1bf57c5cd17", size = 1540933, upload-time = "2026-12-14T15:07:40.652Z" },
+    { url = "https://files.pythonhosted.org/packages/70/0c/3758752bc189c8749dba15020512f8e750ad5e147f22dd4c8d778565dadd/skfolio-1.17.11-py3-none-any.whl", hash = "sha256:2eee09576631ebd642a4c6f4cdab2c47cd24f4438d896dc7ecbee851291aa03d", size = 1552894, upload-time = "2026-12-18T08:46:35.274Z" },
 ]
 
 [[package]]
@@ -5341,7 +5341,7 @@ wheels = [
 
 [[package]]
 name = "yfinance"
-version = "1.8.0"
+version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -5356,9 +5356,9 @@ dependencies = [
     { name = "requests" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ed/a4/160521cfa7a60dd0fedefaf0adb08674be8afa28113ecfe2d52b5bc50259/yfinance-1.8.0.tar.gz", hash = "sha256:ae8a00299de61e34e724c8a9c409028508fb999ec5ff526b4382d9011f8e922a", size = 202247, upload-time = "2026-11-03T19:53:18.246Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/da/7c1ca8829d9fdfcd641a8173c0e3b3a620f7ec2dc2863b9137c0c56a0a87/yfinance-1.9.0.tar.gz", hash = "sha256:7f111a46a16fd75cf321a22edcece94dca965d8edc7a175bd04387b5c0270ba5", size = 223489, upload-time = "2026-12-17T21:54:25.663Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/de/22/344a945022d17f255a7a076b1e04438f43aaefd83edc6250b6ec9f17c071/yfinance-1.8.0-py3-none-any.whl", hash = "sha256:f148b6db4151389625f2da5b07b4c067144fbb4d0537d0de19699c447f4405d5", size = 158295, upload-time = "2026-11-03T19:53:16.68Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/52/bce882ac67e1f61b7e3383f646fc4161879f035024a16701cfcace411155/yfinance-1.9.0-py3-none-any.whl", hash = "sha256:2b1e5a18dc5184e149b37045f3f15bf219f6d89e549edf0412a3e29569531b5f", size = 165048, upload-time = "2026-12-17T21:54:24.453Z" },
 ]
 
 [[package]]
